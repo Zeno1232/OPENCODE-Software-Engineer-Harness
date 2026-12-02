@@ -1,0 +1,23 @@
+#repos são os repositórios de ferramnetas, e em repo: colocamos o link onde está essa ferramenta
+#em rev colocamos a versão do repositótio
+#hooks contem as várias micro-ferramentas (hooks) individuais a serem executadas
+#id é o identificador de cada hook
+#args são parãmetros extras passados à ferramenta
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace        #remove espaços em branco no fim das linhas
+      - id: end-of-file-fixer          #faz com que todos os ficheiros terminem com uma linha em branco
+      - id: check-yaml                 #valida se todos os ficheiros yaml têm sintaxe correta
+      - id: check-xml                  #valida a sintaxe de ficheiros xml (como o pom.xml)
+      - id: check-added-large-files    #impede o commit acidental de ficheiros muito pesados (>500KB)
+      - id: detect-private-key         #bloqueia commits se detetar chaves privadas
+      - id: check-merge-conflict       #impede commits que ainda contenham merge conflict
+
+  - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
+    rev: v2.14.0
+    hooks:
+      - id: pretty-format-java
+        args: [--autofix]              #formata automaticamente o código java segundo o estilo padrão
