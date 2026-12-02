@@ -1,5 +1,5 @@
 package harness;
 
-public interface CommandRunner {
+public class CommandRunner {
     
 }
