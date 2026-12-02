@@ -3,6 +3,16 @@
 # jammy ao invés de alpine pois é mais compatível e testado para java
 FROM eclipse-temurin:21-jdk-jammy
 
+# update vai internet e atualiza pacotes disponíveis
+# install instala os programas indicados e -y é flag que diz yes (logo dá respota 
+# essa resposta de forma automática ao prompt)
+# \ é mudança de linha
+# limpa a cache dos pacotes apt-get
+RUN apt-get update && apt-get install -y \
+    git \
+    maven \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /harness
 
 # ao adicionar um user não estamos a trabalhar com as permissões
