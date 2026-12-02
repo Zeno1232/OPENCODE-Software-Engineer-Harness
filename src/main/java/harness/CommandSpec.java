@@ -9,7 +9,7 @@ public record CommandSpec (List<String> command){
             throw new IllegalArgumentException("command cant be null");
         }
         if (command.isEmpty()){
-            throw new IllegalArgumentException("command cant be emmpty");
+            throw new IllegalArgumentException("command cant be empty");
         }
     }
 }
