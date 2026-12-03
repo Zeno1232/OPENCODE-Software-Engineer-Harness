@@ -3,6 +3,10 @@
 # jammy ao invés de alpine pois é mais compatível e testado para java
 FROM eclipse-temurin:21-jdk-jammy
 
+# define uma variável de ambiente, garantindo que o gestor de pacotes (apt-get) corre
+# de forma automática (nunca para à espera de interação humana)
+ENV DEBIAN_FRONTEND=noninteractive
+
 # update vai internet e atualiza pacotes disponíveis
 # install instala os programas indicados e -y é flag que diz yes (logo dá respota 
 # essa resposta de forma automática ao prompt)
@@ -11,6 +15,9 @@ FROM eclipse-temurin:21-jdk-jammy
 RUN apt-get update && apt-get install -y \
     git \
     maven \
+    curl \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /harness
@@ -38,5 +45,17 @@ RUN chown -R harnessuser:harnessuser /harness
 # muda para este user
 USER harnessuser
 
-# quando o container inicia corre estes comandos
-CMD ["mvn", "clean", "test"]
+#i nstala opencode dentro do harnessuser
+RUN curl -fsSL https://opencode.ai/install | bash
+
+# configura o git para o harnessuser
+RUN git config --global user.name "OpenCode Agent" \
+    && git config --global user.email "opencode@harness.local"
+
+# quando o container inicia corre este comando
+# tail -f fica a vigiar um ficheiro à espera que seja atualizado
+# /dev/null é um ficheiro especial que elimina tudo o que é enviado para ele e mão
+# devolve nada (é tipo um buraco negro infinito). logo este comando serve para o
+# docker ficar em modo de espera contínua à espera de ordens (não consome recursos
+# no processador)
+CMD ["tail", "-f", "/dev/null"]
