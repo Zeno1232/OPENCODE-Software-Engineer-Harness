@@ -14,11 +14,9 @@ public class Cli {
         Path targetProjectPath = null;
 
         if (args.length >= 2) {
-            // argumentos passados pela linha de comandos
             prompt = args[0];
             targetProjectPath = Path.of(args[1]);
         } else {
-            // pede argumentos
             System.out.println("=== OpenCode Harness ===");
             
             // o uso de try garante que o scanner fecha sozinho e liberta o terminal
@@ -29,7 +27,9 @@ public class Cli {
 
                 System.out.print("> Where do you want it? (give a path!) ");
                 String pathInput = scanner.nextLine();
-                targetProjectPath = Path.of(pathInput);
+                if (!pathInput.isBlank()) {
+                    targetProjectPath = Path.of(pathInput);
+                }
 
             } catch (Exception e) {
                 System.err.println("Error " + e.getMessage());
@@ -48,9 +48,24 @@ public class Cli {
         System.out.println("Prompt: " + prompt);
         System.out.println("Project: " + targetProjectPath.toAbsolutePath());
 
+        // Executa o pipeline ligando ao CommandRunner concreto e ao diretório de template
         try {
-            HarnessPipeline pipeline = new HarnessPipeline();
-            pipeline.run(prompt, targetProjectPath);
+            // Instancia o CommandRunner (baseado em ProcessBuilder) e aponta para a pasta de template
+            CommandRunner runner = new CommandRunner();
+            Path templateDir = Path.of("templates/project");
+            HarnessPipeline pipeline = new HarnessPipeline(runner, templateDir);
+
+            // HarnessPipeline.run espera (projectDir, prompt)
+            HarnessPipeline.HarnessPipelineResult result = pipeline.run(targetProjectPath, prompt);
+
+            // Verifica se o OpenCode ou o Maven falharam e imprime a saída combinada
+            if (!result.success()) {
+                System.err.println("Pipeline failed at step: " + result.failedStep());
+                if (result.lastResult() != null && result.lastResult().output() != null && !result.lastResult().output().isBlank()) {
+                    System.err.println(result.lastResult().output());
+                }
+                System.exit(1);
+            }
 
             System.out.println("All done!");
             System.exit(0);
@@ -59,5 +74,5 @@ public class Cli {
             System.err.println("Critical error: " + e.getMessage());
             System.exit(1);
         }
-    }
+    }      
 }
