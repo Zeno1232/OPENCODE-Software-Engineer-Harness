@@ -44,8 +44,7 @@ asks the user for a prompt and a destination folder -> creates a folder with a t
 **Prerequisites**
 
 - Java 21+ and Apache Maven
-- Docker installed and running
-- Git
+- Docker
 
 **1. Build the docker image**
 
