@@ -102,7 +102,7 @@
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum> <!--branch needs tests that give 80% cover-->
+                                            <minimum>0.70</minimum> <!--branch needs tests that give 70% cover-->
                                         </limit>
                                     </limits>
                                 </rule>
